@@ -1,0 +1,22 @@
+
+{
+  "id": "./",
+  "name": "PESEL TOOL",
+  "short_name": "PESEL TOOL",
+  "description": "Generatore dimostrativo e verificatore PESEL",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101b32",
+  "theme_color": "#101b32",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
