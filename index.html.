@@ -1,0 +1,534 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PESEL TOOL">
+<meta name="description" content="Generatore dimostrativo e verificatore matematico PESEL.">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+
+<title>PESEL TOOL</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101b32;
+  --panel: #1b2942;
+  --field: #101b32;
+  --blue: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --text: #f1f5f9;
+  --muted: #a5b4c8;
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px 16px calc(35px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 580px;
+  margin: 15px auto;
+}
+
+header { text-align: center; margin-bottom: 25px; }
+header h1 { font-size: 30px; margin: 8px 0; }
+header p { color: var(--muted); font-size: 13px; }
+
+.logo {
+  width: 65px;
+  height: 65px;
+  margin: auto;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #233d68;
+  font-size: 32px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid #334155;
+  border-radius: 17px;
+  padding: 20px;
+  margin-bottom: 17px;
+}
+
+h2 { font-size: 18px; margin: 0 0 15px; }
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid #475569;
+  padding: 12px;
+  background: var(--field);
+  color: white;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+button {
+  min-height: 47px;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+.primary {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  margin-top: 17px;
+}
+
+.secondary {
+  width: 100%;
+  background: #334155;
+  color: white;
+  margin-top: 13px;
+}
+
+.result {
+  margin-top: 17px;
+  padding: 15px;
+  border-radius: 11px;
+  background: var(--field);
+  overflow-wrap: anywhere;
+}
+
+.number {
+  font-size: clamp(22px, 7vw, 29px);
+  letter-spacing: 2px;
+  color: #60a5fa;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.small {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.ok { color: var(--green); }
+.error { color: var(--red); }
+.status { font-weight: 800; margin-bottom: 12px; }
+
+.warning {
+  background: #382e19;
+  border: 1px solid #80652b;
+  color: #fcd98a;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 13px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 25px;
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <div class="logo">🇵🇱</div>
+  <h1>PESEL TOOL</h1>
+  <p>POLISH PERSONAL IDENTIFICATION NUMBER</p>
+  <p>VERSION 1.0 · OFFLINE PWA</p>
+</header>
+
+<section class="card">
+  <h2>Generatore dimostrativo</h2>
+
+  <label for="birth">Data di nascita</label>
+  <input
+    type="date"
+    id="birth"
+    value="1990-05-20"
+    min="1800-01-01"
+    max="2299-12-31">
+
+  <label for="sex">Sesso</label>
+  <select id="sex">
+    <option value="M">Maschile</option>
+    <option value="F">Femminile</option>
+  </select>
+
+  <button class="primary" id="generate">
+    GENERA PESEL DEMO
+  </button>
+
+  <div id="generated" class="result hidden" aria-live="polite">
+    <div class="small">CODICE DIMOSTRATIVO</div>
+    <div id="generatedNumber" class="number"></div>
+    <div id="generatedDetails" class="small"></div>
+    <button class="secondary" id="copy">
+      COPIA NUMERO
+    </button>
+  </div>
+
+  <div class="warning">
+    ATTENZIONE: il numero generato è esclusivamente
+    dimostrativo. La validità matematica non significa
+    che il PESEL sia ufficialmente assegnato o disponibile.
+  </div>
+</section>
+
+<section class="card">
+  <h2>Verifica PESEL</h2>
+
+  <label for="peselInput">Inserisci il codice di 11 cifre</label>
+  <input
+    type="text"
+    id="peselInput"
+    maxlength="11"
+    inputmode="numeric"
+    autocomplete="off"
+    placeholder="00000000000">
+
+  <button class="primary" id="validate">
+    VERIFICA CODICE
+  </button>
+
+  <div id="validation" class="result hidden" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2>Informazioni</h2>
+  <p class="small">
+    Il PESEL contiene 11 cifre. Le prime sei codificano
+    la data di nascita. Le cifre successive identificano
+    la sequenza individuale e il sesso. L'ultima cifra
+    è un controllo matematico.
+  </p>
+  <p class="small">
+    Il sistema controlla formato, data e checksum.
+    Non interroga il registro ufficiale polacco e non
+    identifica il titolare del numero.
+  </p>
+</section>
+
+<footer>
+  PESEL TOOL 1.0<br>
+  Elaborazione locale · Nessun account · Nessun server applicativo
+  <p id="offlineStatus">Controllo connessione...</p>
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+const WEIGHTS = [1,3,7,9,1,3,7,9,1,3];
+
+const $ = id => document.getElementById(id);
+
+function checksum(firstTen) {
+  let sum = 0;
+
+  for (let i = 0; i < 10; i++) {
+    sum += Number(firstTen[i]) * WEIGHTS[i];
+  }
+
+  return (10 - sum % 10) % 10;
+}
+
+function encodeDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  if (!match) throw new Error("Inserisci una data valida.");
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  if (year < 1800 || year > 2299) {
+    throw new Error("L'anno deve essere tra 1800 e 2299.");
+  }
+
+  const d = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    d.getUTCFullYear() !== year ||
+    d.getUTCMonth() !== month - 1 ||
+    d.getUTCDate() !== day
+  ) {
+    throw new Error("La data non esiste.");
+  }
+
+  let encodedMonth = month;
+
+  if (year < 1900) encodedMonth += 80;
+  else if (year >= 2000) encodedMonth += Math.floor(year / 100) * 20 - 400;
+
+  return (
+    String(year).slice(-2) +
+    String(encodedMonth).padStart(2, "0") +
+    String(day).padStart(2, "0")
+  );
+}
+
+function decodeDate(value) {
+  const yy = Number(value.slice(0, 2));
+  const mm = Number(value.slice(2, 4));
+  const dd = Number(value.slice(4, 6));
+
+  let yearBase;
+  let month;
+
+  if (mm >= 1 && mm <= 12) {
+    yearBase = 1900;
+    month = mm;
+  } else if (mm >= 21 && mm <= 32) {
+    yearBase = 2000;
+    month = mm - 20;
+  } else if (mm >= 41 && mm <= 52) {
+    yearBase = 2100;
+    month = mm - 40;
+  } else if (mm >= 61 && mm <= 72) {
+    yearBase = 2200;
+    month = mm - 60;
+  } else if (mm >= 81 && mm <= 92) {
+    yearBase = 1800;
+    month = mm - 80;
+  } else {
+    return null;
+  }
+
+  const year = yearBase + yy;
+  const date = new Date(Date.UTC(year, month - 1, dd));
+
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== dd
+  ) return null;
+
+  return {
+    year,
+    month,
+    day: dd,
+    formatted:
+      String(dd).padStart(2, "0") + "/" +
+      String(month).padStart(2, "0") + "/" + year
+  };
+}
+
+function randomSerial(sex) {
+  if (!crypto || !crypto.getRandomValues) {
+    throw new Error("Generazione casuale sicura non disponibile.");
+  }
+
+  const buffer = new Uint16Array(1);
+  crypto.getRandomValues(buffer);
+
+  const parity = sex === "M" ? 1 : 0;
+  return String((buffer[0] % 5000) * 2 + parity).padStart(4, "0");
+}
+
+function validatePesel(value) {
+  if (!/^\d{11}$/.test(value)) {
+    return {
+      valid: false,
+      message: "Il PESEL deve contenere esattamente 11 cifre."
+    };
+  }
+
+  const date = decodeDate(value.slice(0, 6));
+
+  if (!date) {
+    return {
+      valid: false,
+      message: "La data di nascita codificata non è valida."
+    };
+  }
+
+  const expected = checksum(value.slice(0, 10));
+
+  if (expected !== Number(value[10])) {
+    return {
+      valid: false,
+      message: "La cifra di controllo è errata."
+    };
+  }
+
+  return {
+    valid: true,
+    date: date.formatted,
+    sex: Number(value[9]) % 2 ? "Maschile" : "Femminile"
+  };
+}
+
+function generate() {
+  try {
+    const datePart = encodeDate($("birth").value);
+    const sex = $("sex").value;
+    const serial = randomSerial(sex);
+    const firstTen = datePart + serial;
+    const pesel = firstTen + checksum(firstTen);
+
+    $("generatedNumber").textContent = pesel;
+    $("generatedDetails").textContent =
+      "Data: " + $("birth").value.split("-").reverse().join("/") +
+      " · Sesso: " + (sex === "M" ? "Maschile" : "Femminile") +
+      " · Controllo matematico superato.";
+
+    $("generated").classList.remove("hidden");
+    window.generatedPesel = pesel;
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function validate() {
+  const result = validatePesel($("peselInput").value.trim());
+  const output = $("validation");
+
+  output.classList.remove("hidden");
+
+  if (!result.valid) {
+    output.innerHTML = "";
+    const title = document.createElement("div");
+    title.className = "status error";
+    title.textContent = "✕ CODICE NON VALIDO";
+
+    const message = document.createElement("p");
+    message.textContent = result.message;
+
+    output.append(title, message);
+    return;
+  }
+
+  output.innerHTML = "";
+
+  const title = document.createElement("div");
+  title.className = "status ok";
+  title.textContent = "✓ MATEMATICAMENTE VALIDO";
+
+  const details = document.createElement("p");
+  details.textContent =
+    "Data: " + result.date + " · Sesso: " + result.sex;
+
+  const note = document.createElement("p");
+  note.className = "small";
+  note.textContent =
+    "La verifica matematica non certifica l'assegnazione ufficiale.";
+
+  output.append(title, details, note);
+}
+
+async function copyGenerated() {
+  if (!window.generatedPesel) return;
+
+  try {
+    await navigator.clipboard.writeText(window.generatedPesel);
+    alert("Codice copiato.");
+  } catch {
+    alert("Copia non disponibile. Seleziona il numero manualmente.");
+  }
+}
+
+$("generate").addEventListener("click", generate);
+$("validate").addEventListener("click", validate);
+$("copy").addEventListener("click", copyGenerated);
+
+function runTests() {
+  const assert = (condition, name) => {
+    if (!condition) throw new Error("TEST FALLITO: " + name);
+  };
+
+  assert(encodeDate("1990-05-20") === "900520", "Data 1990");
+  assert(encodeDate("2000-01-01") === "002101", "Anno 2000");
+  assert(encodeDate("1800-01-01") === "008101", "Anno 1800");
+  assert(encodeDate("2100-01-01") === "004101", "Anno 2100");
+  assert(encodeDate("2200-01-01") === "006101", "Anno 2200");
+
+  assert(
+    decodeDate("900520").formatted === "20/05/1990",
+    "Decodifica data"
+  );
+
+  assert(
+    validatePesel("90052000011").valid,
+    "Checksum valido"
+  );
+
+  assert(
+    !validatePesel("90052000010").valid,
+    "Checksum errato"
+  );
+
+  assert(
+    !validatePesel("90023000011").valid,
+    "Data inesistente"
+  );
+
+  console.info("PESEL TOOL: TUTTI I TEST SUPERATI");
+}
+
+try {
+  runTests();
+} catch (error) {
+  console.error(error);
+  $("offlineStatus").textContent = "Errore nei test interni.";
+}
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => {
+      $("offlineStatus").textContent = "App pronta per uso offline.";
+    })
+    .catch(() => {
+      $("offlineStatus").textContent =
+        "Modalità online: registrazione offline non riuscita.";
+    });
+} else {
+  $("offlineStatus").textContent =
+    "Per installazione PWA serve HTTPS.";
+}
+</script>
+</body>
+</html>
